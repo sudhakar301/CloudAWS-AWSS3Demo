@@ -32,5 +32,12 @@ namespace AWSS3Demo.Controllers
             await _s3Service.PutObjectAsync(uploadDto.BucketName, uploadDto.Key, stream, uploadDto.Metadata ?? new Dictionary<string, string>(), cancellationToken);
             return Ok($"File '{uploadDto.Key}' uploaded successfully to bucket '{uploadDto.BucketName}'.");
         }
+
+        [HttpPost("generate-presigned-url")]
+        public IActionResult GeneratePresignedUrl([FromBody] PresignedUrlDTO presignedDto)
+        {
+            var url = _s3Service.CreatePresignedUrl(presignedDto.BucketName, presignedDto.Key, presignedDto.Verb, presignedDto.Expiration);
+            return Ok(new { Url = url ,presignedDto.Verb});
+        }
     }
 }

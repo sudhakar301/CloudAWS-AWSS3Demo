@@ -51,5 +51,22 @@ namespace AWSS3Demo
             
         }
 
+        public string CreatePresignedUrl(string bucketName, string key,string verb, int expiration)
+        {
+            var request = new GetPreSignedUrlRequest
+            {
+                BucketName = bucketName,
+                Key = key,
+                Expires = DateTime.UtcNow.AddMinutes(expiration),
+                Verb = verb switch
+                {
+                    "GET" => HttpVerb.GET,
+                    "PUT" => HttpVerb.PUT,
+                    "DELETE" => HttpVerb.DELETE,
+                    _ => throw new ArgumentException("Invalid HTTP verb. Use 'GET', 'PUT', or 'DELETE'.")
+                }
+            };
+            return _s3Client.GetPreSignedURL(request);
+        }
     }
 }
