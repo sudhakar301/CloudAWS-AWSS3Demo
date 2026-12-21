@@ -24,5 +24,13 @@ namespace AWSS3Demo.Controllers
             await _s3Service.CreateFolderAsync(createDto.BucketName, createDto.FolderPath, cancellationToken);
             return Ok($"Folder '{createDto.FolderPath}' created successfully in bucket '{createDto.BucketName}'.");
         }
+        [HttpPost("upload-file")]
+        [Consumes("multipart/form-data")]
+        public async Task<IActionResult> UploadFile([FromForm] UploadFileDTO uploadDto, CancellationToken cancellationToken)
+        {
+            using var stream = uploadDto.File.OpenReadStream();
+            await _s3Service.PutObjectAsync(uploadDto.BucketName, uploadDto.Key, stream, uploadDto.Metadata ?? new Dictionary<string, string>(), cancellationToken);
+            return Ok($"File '{uploadDto.Key}' uploaded successfully to bucket '{uploadDto.BucketName}'.");
+        }
     }
 }

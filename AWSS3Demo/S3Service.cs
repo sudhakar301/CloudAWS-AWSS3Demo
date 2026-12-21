@@ -5,7 +5,7 @@ namespace AWSS3Demo
 {
     public class S3Service
     {
-       private readonly IAmazonS3 _s3Client;
+        private readonly IAmazonS3 _s3Client;
         public S3Service(IAmazonS3 s3Client)
         {
             _s3Client = s3Client;
@@ -31,5 +31,25 @@ namespace AWSS3Demo
             };
             await _s3Client.PutObjectAsync(putObjectRequest, cancellationToken);
         }
+
+        public async Task PutObjectAsync(string bucketName, string key, Stream inputStream, IDictionary<string, string> metadata, CancellationToken cancellationToken)
+        {
+            var putObjectRequest = new PutObjectRequest
+            {
+                BucketName = bucketName,
+                Key = key,
+                InputStream = inputStream                
+            };
+            if(metadata != null)
+            {
+                foreach (var kvp in metadata)
+                {
+                    putObjectRequest.Metadata.Add(kvp.Key, kvp.Value);
+                }
+            }
+            await _s3Client.PutObjectAsync(putObjectRequest, cancellationToken);
+            
+        }
+
     }
 }
