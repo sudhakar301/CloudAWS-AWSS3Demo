@@ -1,6 +1,10 @@
 
+using Amazon;
 using Amazon.Extensions.NETCore.Setup;
+using Amazon.Runtime;
+using Amazon.Runtime.CredentialManagement;
 using Amazon.S3;
+using AWSS3Demo;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -11,11 +15,25 @@ builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
+AWSOptions awsOptions = builder.Configuration.GetAWSOptions();
+builder.Services.AddDefaultAWSOptions(awsOptions);
 
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
 builder.Services.AddAWSService<IAmazonS3>();
 
+builder.Services.AddSingleton<IAmazonS3>(_ =>
+{
+    const string profileName = "personal"; // as in ~/.aws/credentials or config
+    var region = RegionEndpoint.APSoutheast2;           // a region your organization allows
+
+    var chain = new CredentialProfileStoreChain();
+    if (!chain.TryGetAWSCredentials(profileName, out AWSCredentials credentials))
+        throw new InvalidOperationException($"AWS profile '{profileName}' was not found.");
+
+    return new AmazonS3Client(credentials, region);
+});
+builder.Services.AddScoped<S3Service>();
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
