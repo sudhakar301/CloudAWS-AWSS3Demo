@@ -17,5 +17,12 @@ namespace AWSS3Demo.Controllers
             await _s3Service.CreateBucketAsync(createDto.BucketName, cancellationToken);
             return Ok($"Bucket '{createDto.BucketName}' created successfully.");
         }
+
+        [HttpPost("create-folder")]
+        public async Task<IActionResult> CreateFolder([FromBody] CreateFolderDTO createDto, CancellationToken cancellationToken)
+        {
+            await _s3Service.CreateFolderAsync(createDto.BucketName, createDto.FolderPath, cancellationToken);
+            return Ok($"Folder '{createDto.FolderPath}' created successfully in bucket '{createDto.BucketName}'.");
+        }
     }
 }

@@ -20,5 +20,16 @@ namespace AWSS3Demo
             };
             await _s3Client.PutBucketAsync(putBucketRequest);
         }
+        public async Task CreateFolderAsync(string bucketName, string folderPath, CancellationToken cancellationToken)
+        {
+            var key = folderPath.Trim('/').Replace("\\", "/") + "/";
+            var putObjectRequest = new PutObjectRequest
+            {
+                BucketName = bucketName,
+                Key = key,
+                ContentBody = string.Empty
+            };
+            await _s3Client.PutObjectAsync(putObjectRequest, cancellationToken);
+        }
     }
 }
