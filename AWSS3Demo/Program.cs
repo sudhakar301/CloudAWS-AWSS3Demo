@@ -24,8 +24,8 @@ builder.Services.AddAWSService<IAmazonS3>();
 
 builder.Services.AddSingleton<IAmazonS3>(_ =>
 {
-    const string profileName = "personal"; // as in ~/.aws/credentials or config
-    var region = RegionEndpoint.APSoutheast2;           // a region your organization allows
+    const string profileName = "newaccount"; // as in ~/.aws/credentials or config
+    var region = RegionEndpoint.APSouth1;           // a region your organization allows
 
     var chain = new CredentialProfileStoreChain();
     if (!chain.TryGetAWSCredentials(profileName, out AWSCredentials credentials))
