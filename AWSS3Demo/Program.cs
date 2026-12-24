@@ -6,6 +6,7 @@ using Amazon.Runtime.CredentialManagement;
 using Amazon.S3;
 using Amazon.SQS;
 using AWSS3Demo;
+using S3Consumer.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -23,6 +24,8 @@ builder.Services.AddDefaultAWSOptions(awsOptions);
 builder.Services.AddOpenApi();
 builder.Services.AddAWSService<IAmazonS3>();
 builder.Services.AddAWSService<IAmazonSQS>();
+builder.Services.AddSingleton<FileProcessor>();
+builder.Services.AddHostedService<SqsConsumerService>();
 builder.Services.AddSingleton<IAmazonS3>(_ =>
 {
     const string profileName = "newaccount"; // as in ~/.aws/credentials or config
