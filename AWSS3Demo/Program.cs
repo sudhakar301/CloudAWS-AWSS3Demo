@@ -4,6 +4,7 @@ using Amazon.Extensions.NETCore.Setup;
 using Amazon.Runtime;
 using Amazon.Runtime.CredentialManagement;
 using Amazon.S3;
+using Amazon.SQS;
 using AWSS3Demo;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -21,7 +22,7 @@ builder.Services.AddDefaultAWSOptions(awsOptions);
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
 builder.Services.AddAWSService<IAmazonS3>();
-
+builder.Services.AddAWSService<IAmazonSQS>();
 builder.Services.AddSingleton<IAmazonS3>(_ =>
 {
     const string profileName = "newaccount"; // as in ~/.aws/credentials or config

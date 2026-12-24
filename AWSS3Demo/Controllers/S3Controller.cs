@@ -1,4 +1,6 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Amazon.SQS;
+using Microsoft.AspNetCore.Mvc;
+using System.Text.Json;
 
 namespace AWSS3Demo.Controllers
 {
@@ -7,9 +9,13 @@ namespace AWSS3Demo.Controllers
     public class S3Controller : Controller
     {
       private readonly S3Service _s3Service;
-        public S3Controller(S3Service s3Service)
+        private readonly IAmazonSQS _sqs;
+        private readonly IConfiguration _config;
+        public S3Controller(S3Service s3Service, IAmazonSQS sqs, IConfiguration config)
         {
             _s3Service = s3Service;
+            _sqs = sqs;
+            _config = config;
         }
         [HttpPost("create-bucket")]
         public async Task<IActionResult> CreateBucket([FromBody] CreateBucketDTO createDto, CancellationToken cancellationToken)
@@ -38,6 +44,37 @@ namespace AWSS3Demo.Controllers
         {
             var url = _s3Service.CreatePresignedUrl(presignedDto.BucketName, presignedDto.Key, presignedDto.Verb, presignedDto.Expiration);
             return Ok(new { Url = url ,presignedDto.Verb});
+        }
+
+        [HttpPost("upload-SQS-csv")]
+        public async Task<IActionResult> UploadCSVForSQS([FromForm] UploadFileDTO uploadDto, CancellationToken cancellationToken)
+        {
+            if (uploadDto.File.Length == 0)
+                return BadRequest("The file is empty");
+
+            var name = Path.GetFileName(uploadDto.File.FileName);
+            if (!name.EndsWith(".csv", StringComparison.Ordinal))
+                return BadRequest("Only .csv files are allowed");
+            var BucketName = "newbucket-sriprayas";
+            var key = $"sudhakar/{name}";
+
+            await using var stream = uploadDto.File.OpenReadStream();
+            await _s3Service.PutObjectAsync(BucketName, key, stream, uploadDto.Metadata ?? new Dictionary<string, string>(), cancellationToken);
+
+        
+            var evt = new Dictionary<string, object>
+            {
+                ["source"] = "aws.s3",
+                ["detail-type"] = "Object Created",
+                ["detail"] = new
+                {
+                    bucket = new { name = "newbucket-sriprayas" },
+                    @object = new { key, sequencer = Guid.NewGuid().ToString("N") }
+                }
+            };
+            await _sqs.SendMessageAsync(_config["Sqs:QueueUrl"], JsonSerializer.Serialize(evt), cancellationToken);
+
+            return Ok($"Uploaded and queued {key}");
         }
     }
 }
