@@ -1,5 +1,7 @@
-﻿using Amazon.SQS;
+﻿using Amazon.Runtime.Internal.Util;
+using Amazon.SQS;
 using Microsoft.AspNetCore.Mvc;
+using S3Consumer.Services;
 using System.Text.Json;
 
 namespace AWSS3Demo.Controllers
@@ -11,11 +13,15 @@ namespace AWSS3Demo.Controllers
       private readonly S3Service _s3Service;
         private readonly IAmazonSQS _sqs;
         private readonly IConfiguration _config;
-        public S3Controller(S3Service s3Service, IAmazonSQS sqs, IConfiguration config)
+        private readonly EmailService _emailService;
+        private readonly ILogger<S3Controller> _logger;
+        public S3Controller(S3Service s3Service, IAmazonSQS sqs,EmailService emailService, IConfiguration config,ILogger<S3Controller> logger)
         {
             _s3Service = s3Service;
             _sqs = sqs;
             _config = config;
+            _emailService = emailService;
+            _logger = logger;
         }
         [HttpPost("create-bucket")]
         public async Task<IActionResult> CreateBucket([FromBody] CreateBucketDTO createDto, CancellationToken cancellationToken)
@@ -73,7 +79,8 @@ namespace AWSS3Demo.Controllers
                 }
             };
             await _sqs.SendMessageAsync(_config["Sqs:QueueUrl"], JsonSerializer.Serialize(evt), cancellationToken);
-
+            await _emailService.SendAsync("Published File", $"{key} was uploaded andpublished successfully.", cancellationToken);
+            _logger.LogInformation("Published {Key}", key);
             return Ok($"Uploaded and queued {key}");
         }
     }

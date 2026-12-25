@@ -4,9 +4,11 @@ using Amazon.Extensions.NETCore.Setup;
 using Amazon.Runtime;
 using Amazon.Runtime.CredentialManagement;
 using Amazon.S3;
+using Amazon.SimpleEmailV2;
 using Amazon.SQS;
 using AWSS3Demo;
 using S3Consumer.Services;
+
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -26,6 +28,8 @@ builder.Services.AddAWSService<IAmazonS3>();
 builder.Services.AddAWSService<IAmazonSQS>();
 builder.Services.AddSingleton<FileProcessor>();
 builder.Services.AddHostedService<SqsConsumerService>();
+builder.Services.AddAWSService<IAmazonSimpleEmailServiceV2>();
+builder.Services.AddSingleton<EmailService>();
 builder.Services.AddSingleton<IAmazonS3>(_ =>
 {
     const string profileName = "newaccount"; // as in ~/.aws/credentials or config

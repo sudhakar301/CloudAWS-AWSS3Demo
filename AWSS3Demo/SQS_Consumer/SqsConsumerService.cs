@@ -9,7 +9,7 @@ namespace S3Consumer.Services;
 
 public class SqsConsumerService(
     IAmazonSQS sqs, FileProcessor processor, IConfiguration config,
-    ILogger<SqsConsumerService> logger) : BackgroundService
+    ILogger<SqsConsumerService> logger,EmailService emailService) : BackgroundService
 {
     private const int VisibilitySeconds = 120;
     private readonly string _queueUrl = config["Sqs:QueueUrl"]
@@ -59,6 +59,7 @@ public class SqsConsumerService(
 
             // Delete only after the database commit succeeded.
             await sqs.DeleteMessageAsync(_queueUrl, message.ReceiptHandle, ct);
+            await emailService.SendAsync("File processed", $"{evt.Detail.Object.Key} was processed successfully.", ct);
             logger.LogInformation("Processed {Key}", evt.Detail.Object.Key);
         }
         catch (Exception ex) when (!ct.IsCancellationRequested)
